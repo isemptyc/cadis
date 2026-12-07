@@ -215,6 +215,30 @@
       }
     },
     {
+      "id": "photolens-curator:is_iceland",
+      "name": "Iceland",
+      "country": {
+        "iso2": "IS",
+        "name": "Iceland"
+      },
+      "source": "Manually curated country recognition envelope, reviewed 2026-12-07",
+      "bbox": [-25.356503, 62.77478, -12.129007, 67.55897],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-18.852539, 67.55897],
+            [-25.356503, 66.355255],
+            [-24.697554, 63.52892],
+            [-19.335837, 62.77478],
+            [-12.129007, 64.225493],
+            [-13.754566, 66.739911],
+            [-18.852539, 67.55897]
+          ]
+        ]
+      }
+    },
+    {
       "id": "photolens-curator:kr_jeju_island",
       "name": "Jeju Island",
       "country": {

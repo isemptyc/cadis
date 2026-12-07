@@ -175,6 +175,62 @@ def test_maldives_batch_override_matches_single_lookup_and_country_precedence() 
     assert "resolution_method" not in batch[1]
 
 
+def test_iceland_destination_envelope_repairs_island_and_coastal_gaps() -> None:
+    resolver = _real_world_resolver()
+
+    for lat, lon in [
+        (64.2500, -22.2000),  # Faxafloi offshore
+        (66.1300, -17.4200),  # Skjalfandi bay
+        (65.2500, -23.0000),  # Breidafjordur
+        (66.5500, -18.0200),  # Grimsey coastal vicinity
+        (63.3000, -20.6000),  # Surtsey vicinity
+        (67.1300, -18.6800),  # Kolbeinsey vicinity
+    ]:
+        out = resolver.resolve(lat, lon)
+        assert out["lookup_status"] == "ok"
+        assert out["resolution_method"] == "land_override"
+        assert out["country"] == {"iso2": "IS", "name": "Iceland"}
+        assert out["land_override"]["id"] == "photolens-curator:is_iceland"
+        assert resolver.country_bbox_candidates(lat, lon)[0] == "IS"
+
+
+def test_iceland_override_preserves_existing_country_classification() -> None:
+    resolver = _real_world_resolver()
+
+    for lat, lon in [(64.1466, -21.9426), (63.4400, -20.2700)]:
+        out = resolver.resolve(lat, lon)
+        assert out["lookup_status"] == "ok"
+        assert out.get("resolution_method") is None
+        assert out["country"] == {"iso2": "IS", "name": "Iceland"}
+
+
+def test_iceland_destination_envelope_excludes_outer_sea() -> None:
+    resolver = _real_world_resolver()
+
+    for lat, lon in [(62.5, -20.0), (65.5, -27.0), (65.0, -12.5)]:
+        out = resolver.resolve(lat, lon)
+        assert out["lookup_status"] == "ok"
+        assert out["resolution_method"] == "open_sea"
+        assert "country" not in out
+
+
+def test_iceland_batch_override_matches_single_lookup_and_country_precedence() -> None:
+    resolver = _real_world_resolver()
+    lons = [-22.2, -21.9426, -12.5]
+    lats = [64.25, 64.1466, 65.0]
+
+    batch = resolver.resolve_many_lons_lats(lons, lats)
+    single = [resolver.resolve(lat, lon) for lon, lat in zip(lons, lats)]
+    for item in batch + single:
+        item.pop("resolved_at", None)
+    assert batch == single
+    assert batch[0]["country"]["iso2"] == "IS"
+    assert batch[0]["resolution_method"] == "land_override"
+    assert batch[1]["country"]["iso2"] == "IS"
+    assert "resolution_method" not in batch[1]
+    assert batch[2]["resolution_method"] == "open_sea"
+
+
 def test_jeju_destination_envelope_repairs_island_and_coastal_gaps() -> None:
     resolver = _real_world_resolver()
 
