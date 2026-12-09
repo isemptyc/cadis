@@ -143,6 +143,22 @@ def test_macao_photo_recognition_override_excludes_adjacent_water() -> None:
     assert out["world_result"] == {"type": "open_sea", "name": "South China Sea"}
 
 
+def test_gibraltar_photo_recognition_override_covers_lighthouse_and_harbour() -> None:
+    resolver = _real_world_resolver()
+
+    for lat, lon in [
+        (36.109667, -5.344833),  # Europa Point Lighthouse
+        (36.139, -5.363),  # Harbour waters near Detached Mole
+    ]:
+        out = resolver.resolve(lat, lon)
+        assert out["country"] == {"iso2": "GI", "name": "Gibraltar"}
+        assert out["resolution_method"] == "land_override"
+        assert out["land_override"]["id"] == "photolens-curator:gi_gibraltar"
+
+    assert resolver.resolve(36.139, -5.370)["world_result"]["type"] == "open_sea"
+    assert resolver.resolve(36.151, -5.351)["country"]["iso2"] == "ES"
+
+
 def test_hong_kong_photo_recognition_override_repairs_cgd_coastal_gaps() -> None:
     resolver = _real_world_resolver()
 
@@ -465,7 +481,7 @@ def test_lookup_open_sea_surfaces_download_candidates(monkeypatch, tmp_path: Pat
 
     cadis_world = ModuleType("cadis.world")
     cadis_world.GlobalLookup = _GlobalLookupImpl
-    sys.modules["cadis.world"] = cadis_world
+    monkeypatch.setitem(sys.modules, "cadis.world", cadis_world)
 
     _reload_modules()
     cadis = importlib.import_module("cadis")

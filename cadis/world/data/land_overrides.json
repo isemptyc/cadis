@@ -123,6 +123,31 @@
       }
     },
     {
+      "id": "photolens-curator:gi_gibraltar",
+      "name": "Gibraltar",
+      "country": {
+        "iso2": "GI",
+        "name": "Gibraltar"
+      },
+      "source": "Curated photo recognition polygon for Gibraltar, including harbour waters",
+      "bbox": [-5.368539, 36.10744, -5.337123, 36.154371],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-5.343647, 36.10744],
+            [-5.338411, 36.124081],
+            [-5.337123, 36.151598],
+            [-5.344763, 36.154371],
+            [-5.36562, 36.154232],
+            [-5.368539, 36.139469],
+            [-5.350514, 36.108547],
+            [-5.343647, 36.10744]
+          ]
+        ]
+      }
+    },
+    {
       "id": "photolens-curator:mo_macao",
       "name": "Macao",
       "country": {
