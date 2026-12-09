@@ -1,0 +1,43 @@
+{
+  "schema_version": 2,
+  "profile": "cadis.dataset.release",
+  "dataset_id": "va.admin",
+  "country_iso": "VA",
+  "country_name": "Vatican City",
+  "dataset_version": "v1.0.0",
+  "runtime_compat": {
+    "min": "0.10.11",
+    "max_exclusive": "1.0.0"
+  },
+  "checksum_algo": "sha256",
+  "checksums": {
+    "files": {
+      "geometry.ffsf": {
+        "sha256": "3137a66c79fe8385dca3ee325078ab010f02959eb77cd911db9db8680572bebb",
+        "size": 684
+      },
+      "geometry_meta.json": {
+        "sha256": "fa7f0bfc2ab356555a4f351118e666ecec8ed73c442a64c8e705301883ab67e6",
+        "size": 346
+      },
+      "hierarchy.json": {
+        "sha256": "c7d44fcbd8031d83e387d261a9696175e1d95f4131ec6b95e437246c5ba5d807",
+        "size": 249
+      },
+      "runtime_policy.json": {
+        "sha256": "6136b111945a139f3a0dcb782e8c43e78f80ae4086a8a032161786e19f3c4b94",
+        "size": 560
+      }
+    }
+  },
+  "name_schema": "multilingual_v1",
+  "source": {
+    "boundary": "geoBoundaries gbOpen VAT ADM0 (VAT-ADM0-52476719), public domain",
+    "snapshot": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/VAT/ADM0/geoBoundaries-VAT-ADM0.geojson",
+    "snapshot_sha256": "b97f90956a9622f4ad40037d4ae5a426ed1c114e3b71883bfa2ba7ca818864ba",
+    "cadis_commit": "77cd9b678128c2e9da81b7b0ae08c1f75219fa1c",
+    "world_cgd_sha256": "20aea9c2268960668eaadbc16acfc6a4c97e52814a30446862d99bbc6ed55712",
+    "photolens_commit": "cf756a5bee35d068ffca5c7ef6c5f278132c9fba",
+    "geometry_format": "FFSF v3"
+  }
+}

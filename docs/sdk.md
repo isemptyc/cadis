@@ -65,6 +65,20 @@ Precedence rules:
 3. environment defaults such as `CADIS_CACHE_DIR` and `CADIS_ALLOWED_ISO2`
 4. platform default cache resolution
 
+## Bundled Vatican City dataset
+
+Python Cadis includes `va.admin` for Vatican City. Both `lookup()` and
+`lookup_many()` use it when the world classifier returns `VA` and the SDK's
+dataset policy allows it. It supplies the level-2 country feature offline.
+`bootstrap("VA")` reports the bundled package as ready without writing to the
+dataset cache.
+
+For cache invalidation, `sdk.info()["bundled_dataset_fingerprints"]["VA"]` is
+the SHA-256 of the bundled release manifest, which contains the data files'
+checksums. A ready Vatican lookup also reports the same value in
+`state.dataset.dataset_fingerprint`. `installed_iso2` continues to list
+countries present in the dataset cache.
+
 ## `classify_world()` Return Value
 
 Use `classify_world()` when you only need world/country classification and do not want to load a country runtime dataset.

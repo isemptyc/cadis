@@ -16,6 +16,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Callable, Iterable
 
+from ._bundled import BUNDLED_DATASET_VERSIONS, bundled_dataset_fingerprint
 from ._cache import resolve_cache_dir
 from ._country_names import country_name_for_iso2
 from ._manager import get_manager
@@ -999,7 +1000,7 @@ def _open_sea_download_candidates(
     out: list[dict[str, str]] = []
     for raw in iso2s:
         iso2 = str(raw).upper()
-        if iso2 not in SUPPORTED_ISO2 or iso2 in installed:
+        if iso2 not in SUPPORTED_ISO2 or iso2 in installed or iso2 in BUNDLED_DATASET_VERSIONS:
             continue
         if callable(is_allowed) and not is_allowed(iso2):
             continue
@@ -1856,8 +1857,11 @@ def info(
     return {
         "schema_version": SCHEMA_VERSION,
         "version": VERSION,
-        "supported_iso2": list(SUPPORTED_ISO2),
+        "supported_iso2": [*SUPPORTED_ISO2, *BUNDLED_DATASET_VERSIONS],
         "installed_iso2": installed_iso2,
+        "bundled_dataset_fingerprints": {
+            iso2: bundled_dataset_fingerprint(iso2) for iso2 in BUNDLED_DATASET_VERSIONS
+        },
         "dataset_lockdown_enabled": dataset_policy.enabled,
         "allowed_iso2": sorted(dataset_policy.allowed_iso2),
     }

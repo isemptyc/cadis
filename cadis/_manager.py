@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
+from ._bundled import BUNDLED_DATASET_VERSIONS, bundled_dataset_dir, verify_bundled_dataset
 from ._cache import resolve_cache_dir
 from ._errors import normalize_reason
 from ._policy import DatasetPolicy, load_dataset_policy_from_env, make_dataset_policy
@@ -259,6 +260,24 @@ class CadisManager:
             if handle is not None:
                 self._runtime_handles.move_to_end(normalized_iso2)
                 return handle, dict(handle.dataset_state)
+            if normalized_iso2 in BUNDLED_DATASET_VERSIONS:
+                dataset_dir = str(bundled_dataset_dir(normalized_iso2))
+                try:
+                    fingerprint = verify_bundled_dataset(normalized_iso2)
+                    handle = self._create_runtime_handle_from_dataset_dir(normalized_iso2, dataset_dir)
+                except (OSError, ValueError, RuntimeError, KeyError, TypeError) as exc:
+                    return None, self._invalid_dataset_state(
+                        normalized_iso2,
+                        detail_code="bundled_dataset_invalid",
+                        detail=str(exc),
+                        dataset_dir=dataset_dir,
+                    )
+                handle.dataset_state.update(
+                    dataset_version=BUNDLED_DATASET_VERSIONS[normalized_iso2],
+                    dataset_fingerprint=fingerprint,
+                )
+                self._store_runtime_handle(normalized_iso2, handle)
+                return handle, dict(handle.dataset_state)
             dataset_dir, state = self._find_local_ready_dataset(normalized_iso2, cache_dir=cache_dir)
             if dataset_dir is None:
                 state_with_iso2 = dict(state)
@@ -343,6 +362,31 @@ class CadisManager:
                 "bootstrap_status": "failed",
                 "state": {"dataset": self._blocked_dataset_state(normalized_iso2)},
             }
+        if normalized_iso2 in BUNDLED_DATASET_VERSIONS:
+            version = BUNDLED_DATASET_VERSIONS[normalized_iso2]
+            requested_version = dataset_version.strip() if isinstance(dataset_version, str) else ""
+            if requested_version and requested_version.removeprefix("v") != version[1:]:
+                state = self._invalid_dataset_state(
+                    normalized_iso2,
+                    detail_code="bundled_dataset_version_unavailable",
+                    detail=f"The bundled dataset version is {version}.",
+                )
+                return {"bootstrap_status": "failed", "state": {"dataset": state}}
+            handle, state = self.get_runtime_readiness(normalized_iso2, cache_dir=cache_dir)
+            result = {
+                "bootstrap_status": "ready" if handle is not None else "failed",
+                "state": {"dataset": state},
+            }
+            if handle is not None:
+                result["dataset"] = {
+                    "country_iso2": normalized_iso2,
+                    "dataset_id": self._dataset_id_for_iso2(normalized_iso2),
+                    "dataset_version": version,
+                    "dataset_dir": handle.dataset_dir,
+                    "dataset_fingerprint": state["dataset_fingerprint"],
+                    "source": "bundled",
+                }
+            return result
         cache_root = self._resolve_cache_root(cache_dir)
         try:
             install_state = install_dataset(

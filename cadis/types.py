@@ -50,6 +50,8 @@ class DatasetState(TypedDict, total=False):
     status: StateStatus
     iso2: str
     dataset_dir: str
+    dataset_version: str
+    dataset_fingerprint: str
     detail_code: str
     detail: str
     details: dict[str, object]
@@ -101,5 +103,6 @@ class InfoResponse(TypedDict):
     version: str
     supported_iso2: list[str]
     installed_iso2: list[str]
+    bundled_dataset_fingerprints: dict[str, str]
     dataset_lockdown_enabled: bool
     allowed_iso2: list[str]

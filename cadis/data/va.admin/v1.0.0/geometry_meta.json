@@ -1,0 +1,18 @@
+[
+  {
+    "feature_id": "va_adm0",
+    "level": 2,
+    "name": "Vatican City",
+    "names": {
+      "en": "Vatican City",
+      "it": "Città del Vaticano",
+      "zh-Hant": "梵蒂岡"
+    },
+    "parent_id": null,
+    "representative_point_exact": [
+      12.453190085576054,
+      41.904067454935216
+    ],
+    "country_scope_flag": true
+  }
+]

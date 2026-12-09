@@ -33,6 +33,7 @@ include = [
 ]
 
 [tool.setuptools.package-data]
+"cadis" = ["data/va.admin/v1.0.0/*.ffsf", "data/va.admin/v1.0.0/*.json"]
 "cadis.world" = ["data/*.cgd", "data/*.md", "data/*.json"]
 "cadis.waterbody" = ["data/*.ffsf", "data/*.json"]
 

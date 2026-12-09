@@ -10,6 +10,8 @@ to install one and re-resolve.
 from __future__ import annotations
 
 import importlib
+import json
+import subprocess
 import sys
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
@@ -71,6 +73,53 @@ def test_bundled_world_classifies_vatican_and_adjacent_rome() -> None:
     ]
     for lat, lon, iso2 in points:
         assert resolver.resolve(lat, lon)["country"]["iso2"] == iso2
+
+
+def test_bundled_vatican_admin_sdk_parity(tmp_path: Path) -> None:
+    points = [
+        {"id": "basilica", "lat": 41.90217, "lon": 12.45394},
+        {"id": "sistine", "lat": 41.90295, "lon": 12.45450},
+        {"id": "rome", "lat": 41.90417, "lon": 12.45805},
+    ]
+    # Start a fresh SDK process because other tests replace shared Cadis modules.
+    script = """
+import json
+import sys
+from cadis import CadisSDK
+
+sdk = CadisSDK(cache_dir=sys.argv[1], allowed_iso2=["VA", "IT"])
+points = json.loads(sys.argv[2])
+print(json.dumps({
+    "single": [sdk.lookup(point["lat"], point["lon"]) for point in points],
+    "batch": sdk.lookup_many(points),
+    "info": sdk.info(),
+    "bootstrap": sdk.bootstrap("VA"),
+    "blocked": sdk.bootstrap("VA", allowed_iso2=["IT"]),
+}))
+"""
+    completed = subprocess.run(
+        [sys.executable, "-c", script, str(tmp_path), json.dumps(points)],
+        cwd=Path(__file__).resolve().parents[1],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    output = json.loads(completed.stdout)
+    single = output["single"]
+    assert [item["lookup"] for item in output["batch"]] == single
+    assert [item["state"]["world"]["iso2"] for item in single] == ["VA", "VA", "IT"]
+
+    fingerprint = output["info"]["bundled_dataset_fingerprints"]["VA"]
+    for result in single[:2]:
+        assert result["execution"]["lookup_status"] == "ok"
+        assert result["state"]["dataset"]["dataset_fingerprint"] == fingerprint
+        assert [(node["level"], node["osm_id"]) for node in result["result"]["admin_hierarchy"]] == [
+            (2, "va_adm0")
+        ]
+    assert single[2]["state"]["dataset"]["status"] == "missing"
+    assert output["bootstrap"]["dataset"]["dataset_fingerprint"] == fingerprint
+    assert output["blocked"]["state"]["dataset"]["status"] == "blocked"
+    assert not list(tmp_path.iterdir())
 
 
 def test_macao_photo_recognition_override_covers_cotai_and_airport() -> None:
