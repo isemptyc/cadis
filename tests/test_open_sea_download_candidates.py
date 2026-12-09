@@ -53,6 +53,26 @@ def _real_world_resolver():
     return resolver_module.CGDWorldResolver(cgd_path=cgd_path)
 
 
+def test_bundled_world_classifies_vatican_and_adjacent_rome() -> None:
+    resolver = _real_world_resolver()
+    points = [
+        (41.90217, 12.45394, "VA"),  # St. Peter's Basilica
+        (41.90295, 12.45450, "VA"),  # Sistine Chapel
+        (41.90325, 12.45047, "VA"),  # Vatican Gardens
+        (41.90417, 12.45805, "IT"),  # Rome, inside the Vatican bounding box
+        (41.90310, 12.46630, "IT"),  # Castel Sant'Angelo
+    ]
+
+    batch = resolver.resolve_many_lons_lats(
+        [lon for _, lon, _ in points], [lat for lat, _, _ in points]
+    )
+    assert [result["country"]["iso2"] for result in batch] == [
+        iso2 for _, _, iso2 in points
+    ]
+    for lat, lon, iso2 in points:
+        assert resolver.resolve(lat, lon)["country"]["iso2"] == iso2
+
+
 def test_macao_photo_recognition_override_covers_cotai_and_airport() -> None:
     resolver = _real_world_resolver()
 

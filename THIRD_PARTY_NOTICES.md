@@ -23,6 +23,14 @@ This notice is included for provenance clarity because Cadis distributes a
 transformed dataset derived from Natural Earth. It does not change the public
 domain status stated by Natural Earth for that source data.
 
+The Vatican City polygon and the corresponding hole in mainland Italy use the
+geoBoundaries gbOpen VAT ADM0 boundary (VAT-ADM0-52476719), sourced from
+geoBoundaries and Wikimedia Commons and listed as public domain. The same
+exterior ring is stored in reverse order for the Italy hole.
+
+- Source snapshot: https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/VAT/ADM0/geoBoundaries-VAT-ADM0.geojson
+- Source SHA-256: `b97f90956a9622f4ad40037d4ae5a426ed1c114e3b71883bfa2ba7ca818864ba`
+
 2. Optional native CGD Rust extension dependencies
 
 Included source package:
