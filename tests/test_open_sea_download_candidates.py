@@ -159,6 +159,25 @@ def test_gibraltar_photo_recognition_override_covers_lighthouse_and_harbour() ->
     assert resolver.resolve(36.151, -5.351)["country"]["iso2"] == "ES"
 
 
+def test_monaco_photo_recognition_override_covers_palace_and_harbours() -> None:
+    resolver = _real_world_resolver()
+
+    for lat, lon in [
+        (43.73133, 7.42020),  # Prince's Palace
+        (43.735, 7.43),  # Port Hercule
+        (43.728333, 7.423333),  # Port de Fontvieille
+    ]:
+        out = resolver.resolve(lat, lon)
+        assert out["country"] == {"iso2": "MC", "name": "Monaco"}
+        assert out["resolution_method"] == "land_override"
+        assert out["land_override"]["id"] == "photolens-curator:mc_monaco"
+
+    assert resolver.resolve(43.7389, 7.42814)["country"]["iso2"] == "MC"
+    assert resolver.resolve(43.7515, 7.437)["country"]["iso2"] == "FR"
+    assert resolver.resolve(43.72497, 7.4158)["world_result"]["type"] == "open_sea"
+    assert resolver.resolve(43.732, 7.441)["world_result"]["type"] == "open_sea"
+
+
 def test_hong_kong_photo_recognition_override_repairs_cgd_coastal_gaps() -> None:
     resolver = _real_world_resolver()
 
