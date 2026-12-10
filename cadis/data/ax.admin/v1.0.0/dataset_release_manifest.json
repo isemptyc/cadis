@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "profile": "cadis.dataset.release",
+  "dataset_id": "ax.admin",
+  "country_iso": "AX",
+  "country_name": "Åland",
+  "dataset_version": "v1.0.0",
+  "runtime_compat": {
+    "min": "0.10.11",
+    "max_exclusive": "1.0.0"
+  },
+  "checksum_algo": "sha256",
+  "checksums": {
+    "files": {
+      "geometry.ffsf": {
+        "sha256": "d9b3154ebf60c9aba5c00c0c9ddb212714b2f2fa052cb5763d220ff2b8bd8967",
+        "size": 108
+      },
+      "geometry_meta.json": {
+        "sha256": "732dea93f3f02c0164496b8ad33328360a5979ac9177e5ae8831b734fb50cff2",
+        "size": 294
+      },
+      "hierarchy.json": {
+        "sha256": "d956ad7dac446baca541fa1ef5661a962f4cffd274662e625117472f6c2198f5",
+        "size": 220
+      },
+      "runtime_policy.json": {
+        "sha256": "6136b111945a139f3a0dcb782e8c43e78f80ae4086a8a032161786e19f3c4b94",
+        "size": 560
+      }
+    }
+  },
+  "name_schema": "multilingual_v1",
+  "source": {
+    "boundary": "User-provided curated Åland recognition polygon, including archipelago waters",
+    "geometry_format": "FFSF v3"
+  }
+}

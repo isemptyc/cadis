@@ -8,7 +8,7 @@ from pathlib import Path
 from cadis.cdn.hashing import sha256_file
 
 
-BUNDLED_DATASET_VERSIONS = {"VA": "v1.0.0"}
+BUNDLED_DATASET_VERSIONS = {"VA": "v1.0.0", "AX": "v1.0.0"}
 
 
 def bundled_dataset_dir(iso2: str) -> Path:

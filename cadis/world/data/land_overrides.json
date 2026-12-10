@@ -148,6 +148,33 @@
       }
     },
     {
+      "id": "photolens-curator:ax_aland",
+      "name": "Åland",
+      "country": {
+        "iso2": "AX",
+        "name": "Åland"
+      },
+      "source": "User-provided curated Åland recognition polygon, including archipelago waters",
+      "bbox": [19.305695, 59.779905, 21.187105, 60.613328],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [19.643569, 60.59641],
+            [19.305695, 60.241168],
+            [19.714317, 59.910211],
+            [21.187105, 59.779905],
+            [21.109123, 60.039425],
+            [20.955365, 60.121639],
+            [21.065192, 60.241849],
+            [21.120106, 60.529642],
+            [21.021261, 60.613328],
+            [19.643569, 60.59641]
+          ]
+        ]
+      }
+    },
+    {
       "id": "photolens-curator:mc_monaco",
       "name": "Monaco",
       "country": {

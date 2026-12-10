@@ -1,0 +1,18 @@
+[
+  {
+    "feature_id": "ax_adm0",
+    "level": 2,
+    "name": "Åland",
+    "names": {
+      "en": "Åland",
+      "sv": "Åland",
+      "fi": "Ahvenanmaa"
+    },
+    "parent_id": null,
+    "representative_point_exact": [
+      19.934,
+      60.097
+    ],
+    "country_scope_flag": true
+  }
+]

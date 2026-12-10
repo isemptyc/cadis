@@ -122,6 +122,47 @@ print(json.dumps({
     assert not list(tmp_path.iterdir())
 
 
+def test_bundled_aland_admin_resolves_mariehamn_and_kokar(tmp_path: Path) -> None:
+    # Use a fresh SDK process because other tests replace shared Cadis modules.
+    script = """
+import json
+import sys
+from cadis import CadisSDK
+
+sdk = CadisSDK(cache_dir=sys.argv[1], allowed_iso2=["AX"])
+points = [
+    {"id": "mariehamn", "lat": 60.097, "lon": 19.934},
+    {"id": "kokar_church", "lat": 59.9478, "lon": 20.8778},
+    {"id": "west_of_override", "lat": 60.1, "lon": 19.2},
+]
+print(json.dumps({
+    "single": [sdk.lookup(point["lat"], point["lon"]) for point in points],
+    "batch": sdk.lookup_many(points),
+    "fingerprint": sdk.info()["bundled_dataset_fingerprints"]["AX"],
+}))
+"""
+    completed = subprocess.run(
+        [sys.executable, "-c", script, str(tmp_path)],
+        cwd=Path(__file__).resolve().parents[1],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    output = json.loads(completed.stdout)
+    single = output["single"]
+    assert [item["lookup"] for item in output["batch"]] == single
+    for result in single[:2]:
+        assert result["execution"]["resolution_state"] == "resolved"
+        assert result["state"]["world"]["iso2"] == "AX"
+        assert result["state"]["dataset"]["status"] == "ready"
+        assert result["state"]["dataset"]["dataset_fingerprint"] == output["fingerprint"]
+        assert [(node["level"], node["osm_id"]) for node in result["result"]["admin_hierarchy"]] == [
+            (2, "ax_adm0")
+        ]
+    assert single[2]["execution"]["resolution_state"] == "open_sea"
+    assert not list(tmp_path.iterdir())
+
+
 def test_macao_photo_recognition_override_covers_cotai_and_airport() -> None:
     resolver = _real_world_resolver()
 
