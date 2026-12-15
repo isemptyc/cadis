@@ -148,6 +148,37 @@
       }
     },
     {
+      "id": "photolens-curator:si_piran",
+      "name": "Slovenian coast",
+      "country": {
+        "iso2": "SI",
+        "name": "Slovenia"
+      },
+      "source": "User-provided Slovenian coast recognition polygon adjusted for Piran and Portorož, excluding Off Punta and Piran Bay probes",
+      "bbox": [13.542369, 45.464465, 13.753852, 45.601548],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [13.699608, 45.601548],
+            [13.689309, 45.589777],
+            [13.727074, 45.56815],
+            [13.644923, 45.542307],
+            [13.612661, 45.548559],
+            [13.542369, 45.537137],
+            [13.553, 45.531],
+            [13.599703, 45.47193],
+            [13.636092, 45.464465],
+            [13.606, 45.511],
+            [13.605, 45.517923],
+            [13.747329, 45.540264],
+            [13.753852, 45.580887],
+            [13.699608, 45.601548]
+          ]
+        ]
+      }
+    },
+    {
       "id": "photolens-curator:it_venice_lagoon",
       "name": "Venice Lagoon",
       "country": {

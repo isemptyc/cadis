@@ -122,6 +122,27 @@ print(json.dumps({
     assert not list(tmp_path.iterdir())
 
 
+def test_slovenian_coast_recognizes_piran_and_preserves_offshore_water():
+    from cadis.world.cgd_world_resolver import CGDWorldResolver
+
+    path = Path(__file__).resolve().parents[1] / "cadis/world/data/ne.global.v0.1.0.cgd"
+    resolver = CGDWorldResolver(cgd_path=path)
+    coast = [
+        (45.5284, 13.5684), (45.5301, 13.5629), (45.5274, 13.5675),  # Square, Punta, harbour
+        (45.5296, 13.568), (45.528, 13.573),  # St George and walls
+        (45.5145, 13.591), (45.537, 13.66),  # Portorož and Izola
+    ]
+    sea = [(45.531, 13.55), (45.5, 13.55)]  # Off Punta and Piran Bay
+    points = coast + sea
+    lats, lons = zip(*points)
+    for results in (
+        [resolver.resolve(lat, lon) for lat, lon in points],
+        resolver.resolve_many_lons_lats(lons, lats),
+    ):
+        assert all(row["country"]["iso2"] == "SI" for row in results[:len(coast)])
+        assert all(row["resolution_method"] == "open_sea" for row in results[len(coast):])
+
+
 def test_venice_lagoon_override_preserves_adriatic_sea():
     from cadis.world.cgd_world_resolver import CGDWorldResolver
 
