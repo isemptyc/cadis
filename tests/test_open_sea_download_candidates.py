@@ -178,6 +178,10 @@ def test_croatian_coast_override_preserves_bosnia_and_open_sea():
         (42.6418, 18.1075), (42.6406, 18.1120),  # Dubrovnik
         (42.6260, 18.1210), (42.5810, 18.2180),  # Lokrum and Cavtat
         (43.5168, 16.2512), (43.5136, 16.2480), (43.5190, 16.2500),  # Trogir
+        (45.225016, 13.583834),  # Sveti Nikola near Poreč
+        (43.025534, 15.746730),  # Svetac
+        (43.015981, 15.741826),  # Hrid Zlatni Kamik
+        (43.019719, 15.710412),  # Kamik
     ]
     points = coast + [(42.938422, 17.655075), (43.0, 15.5), (42.5, 17.0)]
     lats, lons = zip(*points)
