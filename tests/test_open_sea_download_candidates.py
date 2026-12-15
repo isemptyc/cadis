@@ -122,6 +122,30 @@ print(json.dumps({
     assert not list(tmp_path.iterdir())
 
 
+def test_venice_lagoon_override_preserves_adriatic_sea():
+    from cadis.world.cgd_world_resolver import CGDWorldResolver
+
+    path = Path(__file__).resolve().parents[1] / "cadis/world/data/ne.global.v0.1.0.cgd"
+    resolver = CGDWorldResolver(cgd_path=path)
+    lagoon = [
+        (45.425, 12.329), (45.4295, 12.3432),  # Giudecca and San Giorgio Maggiore
+        (45.458, 12.353), (45.485, 12.417),  # Murano and Burano
+        (45.44, 12.39), (45.39, 12.32), (45.30, 12.30), (45.22, 12.28),
+        (45.42, 12.43), (45.33, 12.35), (45.25, 12.33),  # Inside eastern edge
+    ]
+    sea = [(45.42, 12.44), (45.33, 12.36), (45.25, 12.35), (45.42, 12.50)]
+    points = lagoon + sea
+    lats, lons = zip(*points)
+    for results in (
+        [resolver.resolve(lat, lon) for lat, lon in points],
+        resolver.resolve_many_lons_lats(lons, lats),
+    ):
+        for row in results[:len(lagoon)]:
+            assert row["country"]["iso2"] == "IT"
+            assert row["land_override"]["name"] == "Venice Lagoon"
+        assert all(row["resolution_method"] == "open_sea" for row in results[len(lagoon):])
+
+
 def test_croatian_coast_override_preserves_bosnia_and_open_sea():
     from cadis.world.cgd_world_resolver import CGDWorldResolver
 

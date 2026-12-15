@@ -148,6 +148,32 @@
       }
     },
     {
+      "id": "photolens-curator:it_venice_lagoon",
+      "name": "Venice Lagoon",
+      "country": {
+        "iso2": "IT",
+        "name": "Italy"
+      },
+      "source": "User-provided curated Venice Lagoon recognition polygon, including islands and lagoon waters",
+      "bbox": [12.121353, 45.176229, 12.673804, 45.603472],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [12.524419, 45.603472],
+            [12.673804, 45.514764],
+            [12.435837, 45.422552],
+            [12.35482, 45.328019],
+            [12.325972, 45.176229],
+            [12.179034, 45.188814],
+            [12.121353, 45.262323],
+            [12.139892, 45.422556],
+            [12.524419, 45.603472]
+          ]
+        ]
+      }
+    },
+    {
       "id": "photolens-curator:hr_croatia",
       "name": "Croatia",
       "country": {
