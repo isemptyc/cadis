@@ -422,6 +422,13 @@ def country_scope_feature_indices(metadata: list[dict]) -> list[int]:
         return []
 
     top_level = min(level for _, level, _ in candidates)
+    # Greece's level 3 covers only Mount Athos. Use level 4 for coastal
+    # recovery, keeping all levels available for ordinary point lookups.
+    if top_level == 3 and any(
+        level == 4 and str(metadata[i].get("feature_id", "")).startswith("gr_")
+        for i, level, _ in candidates
+    ):
+        top_level = 4
     scope_levels = {top_level}
     # Legacy Portugal v1.0.0 uses level 4 for the Azores and level 6 for
     # mainland districts. The flagged Azores relation identifies that layout.

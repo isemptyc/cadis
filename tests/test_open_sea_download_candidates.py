@@ -122,6 +122,22 @@ print(json.dumps({
     assert not list(tmp_path.iterdir())
 
 
+def test_greece_coastal_scope_uses_level_four_when_available():
+    from cadis.runtime.dataset.ffsf_runtime import country_scope_feature_indices
+
+    rows = [
+        {"feature_id": "gr_r2135921", "level": 3, "country_scope_flag": True},
+        {"feature_id": "gr_r4496067", "level": 4, "country_scope_flag": True},
+        {"feature_id": "gr_r4496068", "level": 4, "country_scope_flag": True},
+        {"feature_id": "gr_excluded", "level": 4, "country_scope_flag": False},
+        {"feature_id": "gr_region", "level": 5, "country_scope_flag": True},
+    ]
+    assert country_scope_feature_indices(rows) == [1, 2]
+    assert country_scope_feature_indices([rows[0], *rows[3:]]) == [0]
+    other = [dict(row, feature_id="other_" + row["feature_id"]) for row in rows]
+    assert country_scope_feature_indices(other) == [0]
+
+
 def test_slovenian_coast_recognizes_piran_and_preserves_offshore_water():
     from cadis.world.cgd_world_resolver import CGDWorldResolver
 
