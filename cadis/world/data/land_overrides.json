@@ -148,6 +148,35 @@
       }
     },
     {
+      "id": "photolens-curator:hr_croatia",
+      "name": "Croatia",
+      "country": {
+        "iso2": "HR",
+        "name": "Croatia"
+      },
+      "source": "User-provided curated Croatian coast recognition polygon, including Adriatic island and harbour waters",
+      "bbox": [13.469292, 42.407413, 18.495064, 45.412853],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [13.469292, 45.034683],
+            [14.138316, 45.412853],
+            [14.610573, 45.366572],
+            [14.929072, 45.088091],
+            [15.08283, 44.659998],
+            [15.642949, 44.315232],
+            [15.412312, 44.149966],
+            [16.04931, 43.651383],
+            [16.77417, 43.587773],
+            [18.495064, 42.407413],
+            [16.040068, 42.690555],
+            [13.469292, 45.034683]
+          ]
+        ]
+      }
+    },
+    {
       "id": "photolens-curator:ax_aland",
       "name": "Åland",
       "country": {

@@ -122,6 +122,28 @@ print(json.dumps({
     assert not list(tmp_path.iterdir())
 
 
+def test_croatian_coast_override_preserves_bosnia_and_open_sea():
+    from cadis.world.cgd_world_resolver import CGDWorldResolver
+
+    path = Path(__file__).resolve().parents[1] / "cadis/world/data/ne.global.v0.1.0.cgd"
+    resolver = CGDWorldResolver(cgd_path=path)
+    coast = [
+        (44.1172, 15.2209), (44.1152, 15.2245),  # Zadar
+        (43.5084, 16.4402), (43.5074, 16.4380), (43.5080, 16.4100),  # Split
+        (42.6418, 18.1075), (42.6406, 18.1120),  # Dubrovnik
+        (42.6260, 18.1210), (42.5810, 18.2180),  # Lokrum and Cavtat
+        (43.5168, 16.2512), (43.5136, 16.2480), (43.5190, 16.2500),  # Trogir
+    ]
+    points = coast + [(42.938422, 17.655075), (43.0, 15.5), (42.5, 17.0)]
+    lats, lons = zip(*points)
+    for results in (
+        [resolver.resolve(lat, lon) for lat, lon in points],
+        resolver.resolve_many_lons_lats(lons, lats),
+    ):
+        assert [row["country"]["iso2"] for row in results[:-2]] == ["HR"] * len(coast) + ["BA"]
+        assert all(row["resolution_method"] == "open_sea" for row in results[-2:])
+
+
 def test_bundled_aland_admin_resolves_mariehamn_and_kokar(tmp_path: Path) -> None:
     # Use a fresh SDK process because other tests replace shared Cadis modules.
     script = """
