@@ -171,7 +171,12 @@ def _normalize_feature_meta_by_index(raw: object) -> list[dict]:
     if not _trim_feature_meta_enabled():
         return raw
     return [
-        {key: value for key, value in meta.items() if key in _RUNTIME_FEATURE_META_KEYS}
+        {
+            key: value for key, value in meta.items()
+            if key in _RUNTIME_FEATURE_META_KEYS
+            or (key == "parent_id" and meta.get("level") == 6
+                and str(meta.get("feature_id", "")).startswith("tr_"))
+        }
         if isinstance(meta, dict)
         else meta
         for meta in raw

@@ -122,6 +122,34 @@ print(json.dumps({
     assert not list(tmp_path.iterdir())
 
 
+def test_turkey_only_promotes_direct_unparented_district_hits(monkeypatch):
+    from cadis._api import _coastal_candidate_distance_km
+    from cadis.runtime.dataset.ffsf_runtime import _normalize_feature_meta_by_index
+
+    monkeypatch.setenv("CADIS_TRIM_FEATURE_META", "on")
+    district = {"level": 6, "feature_id": "tr_r1268454", "parent_id": None, "country_scope_flag": True}
+    index = SimpleNamespace(
+        has_country_scope_geometry=lambda: True,
+        distance_km_to_country_scope=lambda pt: 87.68,
+        query_point=lambda pt, levels: {6: {"osm_id": "tr_r1268454"}} if pt.x == 26.305 else {},
+        feature_id_to_index={"tr_r1268454": 0},
+    )
+    pipeline = SimpleNamespace(geometry_index=index, policy=SimpleNamespace(offshore_max_distance_km=20))
+    handle = SimpleNamespace(runtime=SimpleNamespace(_pipeline=pipeline))
+
+    def distance(iso2="TR", lon=26.305):
+        index.feature_meta_by_index = _normalize_feature_meta_by_index([district])
+        return _coastal_candidate_distance_km(handle, iso2=iso2, lat=38.323, lon=lon)
+
+    assert distance() == 0
+    assert distance(lon=26.30) == 87.68
+    assert distance(iso2="GR") == 87.68
+    district["parent_id"] = "tr_province"
+    assert distance() == 87.68
+    district.update(parent_id=None, country_scope_flag=False)
+    assert distance() == 87.68
+
+
 def test_greece_coastal_scope_uses_level_four_when_available():
     from cadis.runtime.dataset.ffsf_runtime import country_scope_feature_indices
 

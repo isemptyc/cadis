@@ -785,7 +785,10 @@ def _offshore_candidate_iso2_from_datasets(
     return [iso2 for _, iso2 in candidates[:max_candidates]]
 
 
-def _runtime_offshore_distance_km(runtime_handle: Any, *, lat: float, lon: float) -> float | None:
+def _coastal_candidate_distance_km(
+    runtime_handle: Any, *, iso2: str, lat: float, lon: float
+) -> float | None:
+    """Rank direct polygon hits ahead of proximity without changing scope geometry."""
     runtime = getattr(runtime_handle, "runtime", None)
     pipeline = getattr(runtime, "_pipeline", None)
     if pipeline is None:
@@ -803,6 +806,16 @@ def _runtime_offshore_distance_km(runtime_handle: Any, *, lat: float, lon: float
         return None
 
     pt = SimpleNamespace(x=float(lon), y=float(lat))
+    if iso2 == "TR":
+        # Missing provinces (e.g. İzmir) leave districts outside level 4.
+        # Accept exact hits only. Nearby and offshore still measure to level 4.
+        district = geometry_index.query_point(pt, [6]).get(6)
+        if district:
+            index = geometry_index.feature_id_to_index.get(district["osm_id"])
+            if index is not None:
+                meta = geometry_index.feature_meta_by_index[index]
+                if meta.get("country_scope_flag") is True and meta.get("parent_id") is None:
+                    return 0.0
     return float(geometry_index.distance_km_to_country_scope(pt))
 
 
@@ -828,7 +841,7 @@ def _retry_open_sea_with_candidate_runtime(
             continue
         if not isinstance(dataset_state, dict) or dataset_state.get("status") != "ready":
             continue
-        distance_km = _runtime_offshore_distance_km(runtime_handle, lat=lat, lon=lon)
+        distance_km = _coastal_candidate_distance_km(runtime_handle, iso2=iso2, lat=lat, lon=lon)
         if distance_km is None:
             continue
 
@@ -1399,7 +1412,9 @@ def _resolve_open_sea_lookup_rows(
                 for row in rows:
                     if iso2 not in candidate_iso2_by_index.get(row.index, ()):
                         continue
-                    distance_km = _runtime_offshore_distance_km(runtime_handle, lat=row.lat, lon=row.lon)
+                    distance_km = _coastal_candidate_distance_km(
+                        runtime_handle, iso2=iso2, lat=row.lat, lon=row.lon
+                    )
                     if distance_km is None or distance_km > float(offshore_km):
                         continue
                     current = nearest_by_index.get(row.index)
