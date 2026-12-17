@@ -166,6 +166,27 @@ def test_greece_coastal_scope_uses_level_four_when_available():
     assert country_scope_feature_indices(other) == [0]
 
 
+def test_moroccan_coastal_cities_preserve_estuary_and_atlantic():
+    from cadis.world.cgd_world_resolver import CGDWorldResolver
+
+    path = Path(__file__).resolve().parents[1] / "cadis/world/data/ne.global.v0.1.0.cgd"
+    resolver = CGDWorldResolver(cgd_path=path)
+    coast = [
+        (34.032, -6.836),  # Kasbah of the Udayas
+        (34.007972, -6.867869),  # Rabat coast
+        (33.609826, -7.650891),  # Casablanca coast
+    ]
+    water = [(34.032, -6.833), (34.04, -6.84), (33.581676, -7.708450)]
+    points = coast + water
+    lats, lons = zip(*points)
+    for rows in (
+        [resolver.resolve(lat, lon) for lat, lon in points],
+        resolver.resolve_many_lons_lats(lons, lats),
+    ):
+        assert [row["country"]["iso2"] for row in rows[:3]] == ["MA"] * 3
+        assert all(row["resolution_method"] == "open_sea" for row in rows[3:])
+
+
 def test_slovenian_coast_recognizes_piran_and_preserves_offshore_water():
     from cadis.world.cgd_world_resolver import CGDWorldResolver
 
