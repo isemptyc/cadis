@@ -692,3 +692,24 @@ def test_lookup_open_sea_surfaces_download_candidates(monkeypatch, tmp_path: Pat
     assert payload["state"]["world"]["classification"] == "open_sea"
     candidates = payload["result"]["download_candidates"]
     assert [c["iso2"] for c in candidates] == ["BR"]
+
+
+def test_south_african_coast_preserves_nearby_open_water():
+    from cadis.world.cgd_world_resolver import CGDWorldResolver
+
+    path = Path(__file__).resolve().parents[1] / "cadis/world/data/ne.global.v0.1.0.cgd"
+    resolver = CGDWorldResolver(cgd_path=path)
+    land = [(-34.356, 18.497), (-34.356056, 18.495806), (-34.055, 23.372)]
+    water = [
+        (-34.356, 18.498), (-34.363, 18.507),
+        (-34.055501, 23.379926), (-34.055776, 23.38427),
+    ]
+    lats, lons = zip(*(land + water))
+    for rows in (
+        [resolver.resolve(lat, lon) for lat, lon in land + water],
+        resolver.resolve_many_lons_lats(lons, lats),
+    ):
+        for row in rows[:len(land)]:
+            assert row["country"]["iso2"] == "ZA"
+            assert row["country"]["name"] == "South Africa"
+        assert all(row["resolution_method"] == "open_sea" for row in rows[len(land):])
