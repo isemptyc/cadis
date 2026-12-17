@@ -175,16 +175,19 @@ def test_moroccan_coastal_cities_preserve_estuary_and_atlantic():
         (34.032, -6.836),  # Kasbah of the Udayas
         (34.007972, -6.867869),  # Rabat coast
         (33.609826, -7.650891),  # Casablanca coast
+        (30.54472, -9.70913),  # Taghazout
+        (30.432551, -9.644896),  # Agadir port land
     ]
     water = [(34.032, -6.833), (34.04, -6.84), (33.581676, -7.708450)]
+    water.extend([(30.54472, -9.712), (30.4228299, -9.6419175), (30.4176269, -9.6413516)])
     points = coast + water
     lats, lons = zip(*points)
     for rows in (
         [resolver.resolve(lat, lon) for lat, lon in points],
         resolver.resolve_many_lons_lats(lons, lats),
     ):
-        assert [row["country"]["iso2"] for row in rows[:3]] == ["MA"] * 3
-        assert all(row["resolution_method"] == "open_sea" for row in rows[3:])
+        assert [row["country"]["iso2"] for row in rows[:len(coast)]] == ["MA"] * len(coast)
+        assert all(row["resolution_method"] == "open_sea" for row in rows[len(coast):])
 
 
 def test_slovenian_coast_recognizes_piran_and_preserves_offshore_water():
