@@ -967,7 +967,7 @@ def _lookup_waterbody(manager: Any, *, lat: float, lon: float) -> dict | None:
     Queried for every resolved point (land or open sea) so a coordinate that falls
     inside both an administrative polygon and a named water body surfaces both —
     matching the Swift `CadisKit.lookup` behaviour. Shape:
-    ``{"name": str, "feature_id": str | None, "names"?: dict[str, str]}``.
+    ``{"name": str, "feature_id": str | None, "type"?: str, "names"?: dict[str, str]}``.
     """
     try:
         idx = manager.get_waterbody_index()

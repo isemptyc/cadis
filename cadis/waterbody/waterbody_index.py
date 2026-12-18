@@ -10,7 +10,7 @@ from pathlib import Path
 # Version of the water body dataset bundled under cadis/waterbody/data/. Embedded
 # in the wheel (like the CGD world classifier) so named-water-body resolution works
 # out of the box with no download. A newer copy installed in the cache overrides it.
-BUNDLED_WATERBODY_VERSION = "v1.0.6"
+BUNDLED_WATERBODY_VERSION = "v1.0.7"
 
 
 def _quantize(value: float, min_value: float, span: float) -> int:
@@ -162,7 +162,7 @@ class WaterbodyIndex:
     def lookup_record(self, lat: float, lon: float) -> dict | None:
         """Return the structured record for the first matching water body, or None.
 
-        Shape: ``{"name": str, "feature_id": str | None, "names"?: dict[str, str]}``.
+        Shape: ``{"name": str, "feature_id": str | None, "type"?: str, "names"?: dict[str, str]}``.
         ``names`` is included only when the dataset carries a non-empty localization
         map, mirroring the admin-hierarchy node convention. A feature whose primary
         ``name`` is empty is treated as no hit (same as the name-only ``lookup``).
@@ -175,6 +175,8 @@ class WaterbodyIndex:
                     if not name:
                         return None
                     record: dict = {"name": name, "feature_id": meta.get("feature_id")}
+                    if meta.get("type"):
+                        record["type"] = meta["type"]
                     names = meta.get("names")
                     if isinstance(names, dict) and names:
                         record["names"] = names

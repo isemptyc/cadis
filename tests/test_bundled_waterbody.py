@@ -27,7 +27,7 @@ def test_waterbody_dataset_is_bundled_in_package() -> None:
     assert data_dir is not None
     assert (data_dir / "waterbody.ffsf").is_file()
     assert (data_dir / "waterbody_meta.json").is_file()
-    assert wb.BUNDLED_WATERBODY_VERSION == "v1.0.6"
+    assert wb.BUNDLED_WATERBODY_VERSION == "v1.0.7"
 
 
 def test_from_bundled_resolves_lake_taupo() -> None:
@@ -202,3 +202,35 @@ def test_iberian_coastal_overrides_preserve_country_boundaries() -> None:
     assert resolver.resolve(36.12677731661892, -5.3456406617257555)["country"]["iso2"] == "GI"
     assert resolver.resolve(37.195, -7.419)["country"]["iso2"] == "PT"
     assert resolver.resolve(37.213, -7.408)["country"]["iso2"] == "ES"
+
+
+def test_gambia_river_country_and_waterbody_without_admin():
+    from cadis.world.cgd_world_resolver import CGDWorldResolver
+
+    root = Path(__file__).resolve().parents[1]
+    world = CGDWorldResolver(cgd_path=root / "cadis/world/data/ne.global.v0.1.0.cgd")
+    index = _real_waterbody_module().WaterbodyIndex.from_bundled()
+    assert index is not None
+    river = [
+        (13.391199, -16.55), (13.415562, -16.50), (13.303609, -16.40),
+        (13.310407, -16.35), (13.398952, -16.20), (13.433976, -16.00),
+        (13.448891, -15.80), (13.517219, -15.57), (13.490506, -15.30),
+        (13.699632, -15.00), (13.550385, -14.80), (13.417123, -14.50),
+        (13.328732, -14.22), (13.45, -16.57), (13.47, -16.56),
+        (13.4718799, -16.5597729),  # Just inside the Banjul–Barra mouth
+    ]
+    for point in river:
+        assert world.resolve(*point)["country"]["iso2"] == "GM"
+        hit = index.lookup_record(*point)
+        assert hit and hit["feature_id"] == "osm_r5246990"
+        assert hit["name"] == "Gambia River" and hit["type"] == "river"
+        assert hit["names"]["zh-Hant"] == "甘比亞河"
+    for point in [(13.455, -16.575), (13.4538821, -16.5710007), (13.4465651, -16.5721194),
+                  (13.4568522, -15.3296839), (13.5400123, -14.7748191)]:
+        assert world.resolve(*point)["country"]["iso2"] == "GM"
+        assert index.lookup(*point) != "Gambia River"
+    for point in [(13.4718799, -16.5607729), (13.465, -16.575), (13.45, -16.90)]:
+        assert world.resolve(*point)["resolution_method"] == "open_sea"
+        assert index.lookup(*point) == "Atlantic Ocean"
+    assert world.resolve(13.614, -15.605)["country"]["iso2"] == "SN"
+    assert index.lookup(13.614, -15.605) != "Gambia River"

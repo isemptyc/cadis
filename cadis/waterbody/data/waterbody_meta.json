@@ -1,5 +1,23 @@
 [
   {
+    "feature_id": "osm_r5246990",
+    "name": "Gambia River",
+    "native": null,
+    "names": {
+      "en": "Gambia River",
+      "zh-Hant": "甘比亞河",
+      "zh-Hant-TW": "甘比亞河",
+      "fr": "Gambie"
+    },
+    "type": "river",
+    "bbox": {
+      "min_lon": -16.5975649,
+      "min_lat": 13.2655456,
+      "max_lon": -13.865517110303303,
+      "max_lat": 13.7261382
+    }
+  },
+  {
     "feature_id": "jp_r9434327",
     "name": "周防灘",
     "native": null,
