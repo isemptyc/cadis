@@ -713,3 +713,26 @@ def test_south_african_coast_preserves_nearby_open_water():
             assert row["country"]["iso2"] == "ZA"
             assert row["country"]["name"] == "South Africa"
         assert all(row["resolution_method"] == "open_sea" for row in rows[len(land):])
+
+
+def test_hermanus_coast_preserves_harbour_water_and_walker_bay():
+    from cadis.world.cgd_world_resolver import CGDWorldResolver
+
+    path = Path(__file__).resolve().parents[1] / "cadis/world/data/ne.global.v0.1.0.cgd"
+    resolver = CGDWorldResolver(cgd_path=path)
+    land = [
+        (-34.418, 19.241), (-34.432969, 19.220378),
+        (-34.421, 19.244),  # Old Harbour, within the local 22 m tolerance
+        (-34.422, 19.243), (-34.41299, 19.28716),
+    ]
+    water = [
+        (-34.434, 19.226), (-34.4208, 19.2446),
+        (-34.422, 19.245), (-34.415, 19.28716), (-34.5, 19.28),
+    ]
+    lats, lons = zip(*(land + water))
+    for rows in (
+        [resolver.resolve(lat, lon) for lat, lon in land + water],
+        resolver.resolve_many_lons_lats(lons, lats),
+    ):
+        assert all(row["country"]["iso2"] == "ZA" for row in rows[:len(land)])
+        assert all(row["resolution_method"] == "open_sea" for row in rows[len(land):])
