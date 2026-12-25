@@ -810,3 +810,29 @@ def test_uae_coast_and_louvre_preserve_channels_and_open_water():
     ):
         assert all(row["country"]["iso2"] == "AE" for row in rows[:len(land)])
         assert all(row["resolution_method"] == "open_sea" for row in rows[len(land):])
+
+
+def test_qatar_coast_reclaimed_land_and_museum_platform_preserve_waterways():
+    from cadis.world.cgd_world_resolver import CGDWorldResolver
+
+    path = Path(__file__).resolve().parents[1] / "cadis/world/data/ne.global.v0.1.0.cgd"
+    resolver = CGDWorldResolver(cgd_path=path)
+    land = [
+        (25.295539, 51.539416), (25.302089, 51.551937),  # Museum platform and Mina
+        (25.322900, 51.532993), (25.360913, 51.524741),  # West Bay and Katara
+        (25.370418, 51.540244), (25.376996, 51.544721),  # The Pearl
+        (25.269100, 51.610028), (25.257207, 51.615236),  # Hamad airport and metro
+        (25.296527, 51.646073),  # Banana Island
+    ]
+    water = [
+        (25.31, 51.54), (25.299, 51.549), (25.297, 51.5394), (25.36, 51.534),
+        (25.37, 51.5417), (25.3771546, 51.5450186), (25.3706533, 51.5297659),
+        (25.26, 51.635), (25.295, 51.63), (25.35, 51.75),
+    ]
+    lats, lons = zip(*(land + water))
+    for rows in (
+        [resolver.resolve(lat, lon) for lat, lon in land + water],
+        resolver.resolve_many_lons_lats(lons, lats),
+    ):
+        assert all(row["country"]["iso2"] == "QA" for row in rows[:len(land)])
+        assert all(row["resolution_method"] == "open_sea" for row in rows[len(land):])
