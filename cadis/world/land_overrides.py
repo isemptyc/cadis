@@ -28,13 +28,19 @@ class _LandOverride:
     source: str
     bbox: tuple[float, float, float, float]
     rings: list[list[list[float]]]
+    replace_iso2: tuple[str, ...] | None = None
 
 
 class LandOverrideIndex:
     """Point-in-polygon index for explicit land fixes not represented in CGD."""
 
     def __init__(self, overrides: list[_LandOverride]):
-        self._overrides = tuple(overrides)
+        # Ordinary coastal fixes may only fill missing country codes.
+        self._overrides = tuple(o for o in overrides if o.replace_iso2 is None)
+        self._by_source: dict[str, list[_LandOverride]] = {}
+        for item in overrides:
+            for code in item.replace_iso2 or ():
+                self._by_source.setdefault(code, []).append(item)
 
     @classmethod
     def from_bundled(cls) -> "LandOverrideIndex":
@@ -59,8 +65,9 @@ class LandOverrideIndex:
                 overrides.append(parsed)
         return cls(overrides)
 
-    def lookup(self, lat: float, lon: float) -> LandOverrideHit | None:
-        for override in self._overrides:
+    def lookup(self, lat: float, lon: float, source_iso2: str | None = None) -> LandOverrideHit | None:
+        candidates = self._overrides if source_iso2 is None else self._by_source.get(source_iso2, ())
+        for override in candidates:
             min_lon, min_lat, max_lon, max_lat = override.bbox
             if not (min_lon <= lon <= max_lon and min_lat <= lat <= max_lat):
                 continue
@@ -123,7 +130,11 @@ def _parse_override(row: Any) -> _LandOverride | None:
         return None
     if len(parsed_bbox) != 4 or not rings:
         return None
+    sources = row.get("replace_iso2")
+    if sources is not None and (not isinstance(sources, list) or not all(isinstance(c, str) for c in sources)):
+        return None
     return _LandOverride(
+        replace_iso2=None if sources is None else tuple(sources),
         override_id=override_id.strip(),
         name=name.strip(),
         iso2=iso2.strip().upper(),

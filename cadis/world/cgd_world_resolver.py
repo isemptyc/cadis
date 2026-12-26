@@ -47,11 +47,8 @@ class CGDWorldResolver:
         resolved_at = datetime.now(timezone.utc).isoformat()
         hit = self._reader.lookup(lon, lat)
         hit_context = self._world_context_from_hit(hit, resolved_at=resolved_at)
-        # Curated recognition polygons repair coastal gaps; they must not
-        # replace a sovereign-country result that CGD already resolved.
-        if isinstance(hit_context.get("country"), dict):
-            return hit_context
-        override = self._land_overrides.lookup(lat, lon)
+        source = (hit_context.get("country") or {}).get("iso2")
+        override = self._land_overrides.lookup(lat, lon, source)
         if override is not None:
             return self._world_context_from_override(
                 override,
@@ -96,10 +93,8 @@ class CGDWorldResolver:
         out: list[dict[str, Any]] = []
         for lon, lat, hit in zip(lon_values, lat_values, hits):
             hit_context = self._world_context_from_hit(hit, resolved_at=resolved_at)
-            if isinstance(hit_context.get("country"), dict):
-                out.append(hit_context)
-                continue
-            override = self._land_overrides.lookup(float(lat), float(lon))
+            source = (hit_context.get("country") or {}).get("iso2")
+            override = self._land_overrides.lookup(float(lat), float(lon), source)
             if override is not None:
                 out.append(self._world_context_from_override(override, resolved_at=resolved_at))
             else:

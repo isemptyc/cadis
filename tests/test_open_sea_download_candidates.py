@@ -836,3 +836,34 @@ def test_qatar_coast_reclaimed_land_and_museum_platform_preserve_waterways():
     ):
         assert all(row["country"]["iso2"] == "QA" for row in rows[:len(land)])
         assert all(row["resolution_method"] == "open_sea" for row in rows[len(land):])
+
+
+def test_israel_coast_and_source_restricted_ramon_airport():
+    from cadis.world.cgd_world_resolver import CGDWorldResolver
+
+    path = Path(__file__).resolve().parents[1] / "cadis/world/data/ne.global.v0.1.0.cgd"
+    resolver = CGDWorldResolver(cgd_path=path)
+    land = [
+        (32.921, 35.069), (29.55, 34.96), (29.5264, 34.9361),
+        (29.51274, 34.9259), (29.504, 34.918), (29.727, 35.011),
+    ]
+    water = [
+        (32.919, 35.072), (32.92, 35.05), (29.5511344, 34.9606006),
+        (29.55, 34.97), (29.51274, 34.93), (29.51, 34.96),
+    ]
+    jordan = [(29.526, 35.002), (29.727, 35.021)]
+    lats, lons = zip(*(land + water + jordan))
+    for rows in (
+        [resolver.resolve(lat, lon) for lat, lon in zip(lats, lons)],
+        resolver.resolve_many_lons_lats(lons, lats),
+    ):
+        assert all(r["country"]["iso2"] == "IL" for r in rows[:len(land)])
+        assert all(r["resolution_method"] == "open_sea" for r in rows[len(land):-len(jordan)])
+        assert all(r["country"]["iso2"] == "JO" for r in rows[-len(jordan):])
+
+    index = resolver._land_overrides
+    assert index.lookup(29.727, 35.011, "JO").iso2 == "IL"
+    assert index.lookup(29.727, 35.011, "EG") is None
+    assert index.lookup(29.727, 35.011) is None
+    assert index.lookup(29.727, 35.017, "JO") is None  # Inside bbox, outside airport
+    assert index.lookup(29.55, 34.96, "JO") is None
