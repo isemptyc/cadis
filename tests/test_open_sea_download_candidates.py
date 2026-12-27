@@ -867,3 +867,21 @@ def test_israel_coast_and_source_restricted_ramon_airport():
     assert index.lookup(29.727, 35.011) is None
     assert index.lookup(29.727, 35.017, "JO") is None  # Inside bbox, outside airport
     assert index.lookup(29.55, 34.96, "JO") is None
+
+
+def test_curonian_spit_stops_at_border_and_preserves_nida_harbour():
+    from cadis.world.cgd_world_resolver import CGDWorldResolver
+
+    path = Path(__file__).resolve().parents[1] / "cadis/world/data/ne.global.v0.1.0.cgd"
+    resolver = CGDWorldResolver(cgd_path=path)
+    land = [(55.704, 21.112), (55.373, 21.065), (55.295, 20.994)]
+    water = [(55.302, 21.008), (55.3017, 21.0083), (55.45, 21.19), (55.55, 20.95)]
+    points = land + water + [(55.26, 20.964)]
+    lats, lons = zip(*points)
+    for rows in (
+        [resolver.resolve(lat, lon) for lat, lon in points],
+        resolver.resolve_many_lons_lats(lons, lats),
+    ):
+        assert all(r["country"]["iso2"] == "LT" for r in rows[:len(land)])
+        assert all(r["resolution_method"] == "open_sea" for r in rows[len(land):-1])
+        assert rows[-1]["country"]["iso2"] == "RU"
