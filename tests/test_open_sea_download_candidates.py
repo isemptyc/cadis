@@ -885,3 +885,30 @@ def test_curonian_spit_stops_at_border_and_preserves_nida_harbour():
         assert all(r["country"]["iso2"] == "LT" for r in rows[:len(land)])
         assert all(r["resolution_method"] == "open_sea" for r in rows[len(land):-1])
         assert rows[-1]["country"]["iso2"] == "RU"
+
+
+def test_estonia_narva_border_and_ferry_ports():
+    from cadis.world.cgd_world_resolver import CGDWorldResolver
+
+    path = Path(__file__).resolve().parents[1] / "cadis/world/data/ne.global.v0.1.0.cgd"
+    resolver = CGDWorldResolver(cgd_path=path)
+    narva = [(59.3755, 28.2018), (59.379, 28.204), (59.356, 28.192)]
+    land = narva + [(59.377, 28.179), (59.458, 28.040), (58.906, 23.425), (58.574, 23.389)]
+    water = [(58.905, 23.410), (58.574, 23.392), (58.574, 23.410)]
+    points = land + water + [(59.374, 28.208)]  # Ivangorod Fortress
+    lats, lons = zip(*points)
+    for rows in (
+        [resolver.resolve(lat, lon) for lat, lon in points],
+        resolver.resolve_many_lons_lats(lons, lats),
+    ):
+        assert all(r["country"]["iso2"] == "EE" for r in rows[:len(land)])
+        assert all(r["resolution_method"] == "open_sea" for r in rows[len(land):-1])
+        assert rows[-1]["country"]["iso2"] == "RU"
+
+    index = resolver._land_overrides
+    for lat, lon in narva:
+        assert index.lookup(lat, lon, "RU").iso2 == "EE"
+        assert index.lookup(lat, lon, "LV") is None
+        assert index.lookup(lat, lon) is None
+    assert index.lookup(59.374, 28.208, "RU") is None
+    assert index.lookup(58.906, 23.4235) is None  # Rohuküla harbour basin
