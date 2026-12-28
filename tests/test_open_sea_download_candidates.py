@@ -941,3 +941,37 @@ def test_romania_northern_border_only_corrects_ua_on_land():
         assert index.lookup(lat, lon) is None
     for lat, lon in tisza + ukraine:
         assert index.lookup(lat, lon, "UA") is None
+
+
+def test_bulgaria_black_sea_coast_and_giurgiu_border():
+    from cadis.world.cgd_world_resolver import CGDWorldResolver
+
+    path = Path(__file__).resolve().parents[1] / "cadis/world/data/ne.global.v0.1.0.cgd"
+    resolver = CGDWorldResolver(cgd_path=path)
+    land = [
+        (42.558, 27.642), (42.659, 27.736), (42.65956742, 27.72805596),  # Windmill
+        (43.2014, 27.9225), (43.2, 27.918), (42.424, 27.695), (42.426, 27.697),
+        (43.849, 25.954), (43.853, 25.953), (43.834, 25.959), (43.861, 25.970),  # Ruse
+    ]
+    water = [
+        (42.659, 27.728),  # Just south of the windmill causeway
+        (43.194, 27.920), (43.194, 27.927), (42.495, 27.488),
+        (42.480, 27.590), (43.190, 28.120), (42.420, 27.840),
+    ]
+    giurgiu = [(43.878, 25.965), (43.903, 25.970)]
+    points = land + water + giurgiu
+    lats, lons = zip(*points)
+    for rows in (
+        [resolver.resolve(lat, lon) for lat, lon in points],
+        resolver.resolve_many_lons_lats(lons, lats),
+    ):
+        assert all(r["country"]["iso2"] == "BG" for r in rows[:len(land)])
+        assert all(r["resolution_method"] == "open_sea" for r in rows[len(land):-len(giurgiu)])
+        assert all(r["country"]["iso2"] == "RO" for r in rows[-len(giurgiu):])
+
+    index = resolver._land_overrides
+    assert index.lookup(43.878, 25.965, "BG").iso2 == "RO"
+    assert index.lookup(43.878, 25.965, "UA") is None
+    assert index.lookup(43.878, 25.965) is None
+    for lat, lon in [(43.865, 25.965), (43.868, 25.965), (43.884, 25.965), (43.877, 25.975)]:
+        assert index.lookup(lat, lon, "BG") is None  # Danube and harbour water
