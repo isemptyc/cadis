@@ -17,6 +17,7 @@ from .cgd_binary import (
     TERMINAL_OPEN_SEA,
 )
 from .land_overrides import LandOverrideHit, LandOverrideIndex
+from .water_overrides import WaterOverrideIndex
 
 
 class CGDWorldResolver:
@@ -30,6 +31,7 @@ class CGDWorldResolver:
     def __init__(self, *, cgd_path: Path):
         self._reader = create_cgd_reader(Path(cgd_path))
         self._land_overrides = LandOverrideIndex.from_bundled()
+        self._water_overrides = WaterOverrideIndex()
         self._backend_name = "python" if isinstance(self._reader, CGDReader) else "native"
         self._FLAG_COUNTRY = FLAG_COUNTRY
         self._FLAG_OCEAN = FLAG_OCEAN
@@ -46,6 +48,9 @@ class CGDWorldResolver:
         """Resolve point to country or world terminal state envelope."""
         resolved_at = datetime.now(timezone.utc).isoformat()
         hit = self._reader.lookup(lon, lat)
+        return self._resolve_hit(hit, lat, lon, resolved_at)
+
+    def _resolve_hit(self, hit: Any, lat: float, lon: float, resolved_at: str) -> dict[str, Any]:
         hit_context = self._world_context_from_hit(hit, resolved_at=resolved_at)
         source = (hit_context.get("country") or {}).get("iso2")
         override = self._land_overrides.lookup(lat, lon, source)
@@ -54,6 +59,9 @@ class CGDWorldResolver:
                 override,
                 resolved_at=resolved_at,
             )
+        # Never chain a land repair into a water correction.
+        if source and self._water_overrides.contains(lat, lon, source):
+            return self._world_context_from_hit(None, resolved_at=resolved_at)
         return hit_context
 
     def country_bbox_candidates(self, lat: float, lon: float) -> list[str]:
@@ -90,16 +98,10 @@ class CGDWorldResolver:
                 for lon, lat in zip(lon_values, lat_values)
             ]
 
-        out: list[dict[str, Any]] = []
-        for lon, lat, hit in zip(lon_values, lat_values, hits):
-            hit_context = self._world_context_from_hit(hit, resolved_at=resolved_at)
-            source = (hit_context.get("country") or {}).get("iso2")
-            override = self._land_overrides.lookup(float(lat), float(lon), source)
-            if override is not None:
-                out.append(self._world_context_from_override(override, resolved_at=resolved_at))
-            else:
-                out.append(hit_context)
-        return out
+        return [
+            self._resolve_hit(hit, float(lat), float(lon), resolved_at)
+            for lon, lat, hit in zip(lon_values, lat_values, hits)
+        ]
 
     def _world_context_from_override(self, override: LandOverrideHit, *, resolved_at: str) -> dict[str, Any]:
         return {

@@ -58,26 +58,26 @@ def _point_on_segment(px: float, py: float, ax: float, ay: float, bx: float, by:
     return dot - seg_len_sq <= eps
 
 
-def _ring_covers(lon: float, lat: float, ring: list[tuple[float, float]]) -> bool:
+def _ring_covers(lon: float, lat: float, ring: list[tuple[float, float]], *, include_boundary: bool = True) -> bool:
     inside = False
     for i in range(len(ring) - 1):
         x1, y1 = ring[i]
         x2, y2 = ring[i + 1]
         if _point_on_segment(lon, lat, x1, y1, x2, y2):
-            return True
+            return include_boundary
         if (y1 > lat) != (y2 > lat):
             x_at_lat = x1 + (lat - y1) * (x2 - x1) / (y2 - y1)
             if x_at_lat == lon:
-                return True
+                return include_boundary
             if x_at_lat > lon:
                 inside = not inside
     return inside
 
 
-def _polygon_covers(lon: float, lat: float, rings: list[list[tuple[float, float]]]) -> bool:
+def _polygon_covers(lon: float, lat: float, rings: list[list[tuple[float, float]]], *, include_boundary: bool = True) -> bool:
     if not rings:
         return False
-    if not _ring_covers(lon, lat, rings[0]):
+    if not _ring_covers(lon, lat, rings[0], include_boundary=include_boundary):
         return False
     for hole in rings[1:]:
         if _ring_covers(lon, lat, hole):

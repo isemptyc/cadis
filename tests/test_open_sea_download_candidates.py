@@ -975,3 +975,28 @@ def test_bulgaria_black_sea_coast_and_giurgiu_border():
     assert index.lookup(43.878, 25.965) is None
     for lat, lon in [(43.865, 25.965), (43.868, 25.965), (43.884, 25.965), (43.877, 25.975)]:
         assert index.lookup(lat, lon, "BG") is None  # Danube and harbour water
+
+
+def test_bulgaria_water_overrides_preserve_structures_and_require_original_country():
+    from cadis.world.cgd_world_resolver import CGDWorldResolver
+
+    path = Path(__file__).resolve().parents[1] / "cadis/world/data/ne.global.v0.1.0.cgd"
+    resolver = CGDWorldResolver(cgd_path=path)
+    sea = [
+        (42.486, 27.481), (42.421, 27.689), (42.413, 27.703),
+        (42.4114031768, 27.716993919), (42.4134789883, 27.6726036845),
+    ]
+    # Two mapped Sozopol breakwaters and the old town.
+    land = [(42.4192754, 27.688779), (42.42198535, 27.68553444), (42.424, 27.695)]
+    points = sea + land
+    lats, lons = zip(*points)
+    for rows in (
+        [resolver.resolve(lat, lon) for lat, lon in points],
+        resolver.resolve_many_lons_lats(lons, lats),
+    ):
+        assert all(r["resolution_method"] == "open_sea" and not r.get("country") for r in rows[:len(sea)])
+        assert all(r["country"]["iso2"] == "BG" for r in rows[len(sea):])
+    assert not resolver._water_overrides.contains(42.421, 27.689, "RO")
+    assert resolver._water_overrides.contains(42.421, 27.689, "BG")
+    # A line coincident with the mapped shoreline remains land.
+    assert not resolver._water_overrides.contains(42.42614473655993, 27.691867267239992, "BG")
