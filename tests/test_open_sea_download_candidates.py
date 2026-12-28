@@ -912,3 +912,32 @@ def test_estonia_narva_border_and_ferry_ports():
         assert index.lookup(lat, lon) is None
     assert index.lookup(59.374, 28.208, "RU") is None
     assert index.lookup(58.906, 23.4235) is None  # Rohuküla harbour basin
+
+
+def test_romania_northern_border_only_corrects_ua_on_land():
+    from cadis.world.cgd_world_resolver import CGDWorldResolver
+
+    path = Path(__file__).resolve().parents[1] / "cadis/world/data/ne.global.v0.1.0.cgd"
+    resolver = CGDWorldResolver(cgd_path=path)
+    land = [
+        (47.927390, 25.554220), (47.922654641, 25.568397923),  # Bukovina
+        (47.986470, 23.710900), (47.985844737, 23.711231400),  # Maramureș
+    ]
+    ukraine = [(47.937, 25.55422), (47.993, 23.71), (47.951, 23.87), (48.29, 25.94), (45.405, 29.586)]
+    tisza = [(47.9922, 23.71), (47.9915, 23.711), (47.9912, 23.712)]
+    points = land + ukraine
+    lats, lons = zip(*points)
+    for rows in (
+        [resolver.resolve(lat, lon) for lat, lon in points],
+        resolver.resolve_many_lons_lats(lons, lats),
+    ):
+        assert all(r["country"]["iso2"] == "RO" for r in rows[:len(land)])
+        assert all(r["country"]["iso2"] == "UA" for r in rows[len(land):])
+
+    index = resolver._land_overrides
+    for lat, lon in land:
+        assert index.lookup(lat, lon, "UA").iso2 == "RO"
+        assert index.lookup(lat, lon, "MD") is None
+        assert index.lookup(lat, lon) is None
+    for lat, lon in tisza + ukraine:
+        assert index.lookup(lat, lon, "UA") is None
