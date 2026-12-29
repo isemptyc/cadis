@@ -1000,3 +1000,28 @@ def test_bulgaria_water_overrides_preserve_structures_and_require_original_count
     assert resolver._water_overrides.contains(42.421, 27.689, "BG")
     # A line coincident with the mapped shoreline remains land.
     assert not resolver._water_overrides.contains(42.42614473655993, 27.691867267239992, "BG")
+
+
+def test_montenegro_coast_preserves_adjacent_adriatic_water():
+    from cadis.world.cgd_world_resolver import CGDWorldResolver
+
+    path = Path(__file__).resolve().parents[1] / "cadis/world/data/ne.global.v0.1.0.cgd"
+    resolver = CGDWorldResolver(cgd_path=path)
+    land = [
+        (42.278, 18.838), (42.285, 18.849),  # Budva Old Town and Slovenska beach
+        (42.43038, 18.69881), (42.28383, 18.87253), (42.256, 18.891),  # Tivat, Bečići, Sveti Stefan
+    ]
+    water = [
+        (42.27710215, 18.83657026), (42.28393711, 18.84868298),
+        (42.42852103, 18.69688058), (42.28013526, 18.87245258),
+        (42.25664011, 18.89206113), (42.276, 18.831),
+    ]
+    points = land + water
+    lats, lons = zip(*points)
+    for rows in (
+        [resolver.resolve(lat, lon) for lat, lon in points],
+        resolver.resolve_many_lons_lats(lons, lats),
+    ):
+        assert len(rows) == len(points)
+        assert all(r["country"]["iso2"] == "ME" for r in rows[:len(land)])
+        assert all(r["resolution_method"] == "open_sea" for r in rows[len(land):])
