@@ -1548,6 +1548,31 @@
       }
     },
     {
+      "id": "photolens-curator:cy_cyprus",
+      "name": "Cyprus",
+      "country": {
+        "iso2": "CY",
+        "name": "Cyprus"
+      },
+      "source": "Curated photo recognition polygon for Cyprus, including surrounding waters",
+      "bbox": [32.074014, 34.387585, 34.803221, 35.861473],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [34.583566, 35.861473],
+            [32.815348, 35.468661],
+            [32.074014, 35.100897],
+            [32.425461, 34.491804],
+            [33.035002, 34.387585],
+            [34.210154, 34.925399],
+            [34.803221, 35.705472],
+            [34.583566, 35.861473]
+          ]
+        ]
+      }
+    },
+    {
       "id": "photolens-curator:mc_monaco",
       "name": "Monaco",
       "country": {

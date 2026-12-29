@@ -339,6 +339,28 @@ def test_gibraltar_photo_recognition_override_covers_lighthouse_and_harbour() ->
     assert resolver.resolve(36.151, -5.351)["country"]["iso2"] == "ES"
 
 
+def test_cyprus_photo_recognition_fills_land_and_water_gaps() -> None:
+    resolver = _real_world_resolver()
+
+    for lat, lon in [
+        (35.17, 33.36),  # Nicosia
+        (35.33, 33.32),  # Kyrenia
+        (34.65, 33.04),  # Limassol waterfront
+        (35.69, 34.58),  # Karpas Peninsula
+        (35.6, 34.0),  # Offshore inside the recognition polygon
+    ]:
+        out = resolver.resolve(lat, lon)
+        assert out["country"] == {"iso2": "CY", "name": "Cyprus"}
+        assert out["resolution_method"] == "land_override"
+        assert out["land_override"]["id"] == "photolens-curator:cy_cyprus"
+
+    inland = resolver.resolve(34.9, 33.1)
+    assert inland["country"]["iso2"] == "CY"
+    assert "land_override" not in inland
+    assert resolver.resolve(35.6, 32.3)["world_result"]["type"] == "open_sea"
+    assert resolver.resolve(34.5, 34.5)["world_result"]["type"] == "open_sea"
+
+
 def test_monaco_photo_recognition_override_covers_palace_and_harbours() -> None:
     resolver = _real_world_resolver()
 
