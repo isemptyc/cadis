@@ -1025,3 +1025,19 @@ def test_montenegro_coast_preserves_adjacent_adriatic_water():
         assert len(rows) == len(points)
         assert all(r["country"]["iso2"] == "ME" for r in rows[:len(land)])
         assert all(r["resolution_method"] == "open_sea" for r in rows[len(land):])
+
+
+def test_baku_crystal_hall_preserves_caspian_water():
+    from cadis.world.cgd_world_resolver import CGDWorldResolver
+
+    path = Path(__file__).resolve().parents[1] / "cadis/world/data/ne.global.v0.1.0.cgd"
+    resolver = CGDWorldResolver(cgd_path=path)
+    # Crystal Hall, adjacent water south of the peninsula, and beyond Baku Bay.
+    points = [(40.344, 49.850), (40.341, 49.850), (40.320, 49.870)]
+    lats, lons = zip(*points)
+    for hall, nearshore, offshore in (
+        [resolver.resolve(lat, lon) for lat, lon in points],
+        resolver.resolve_many_lons_lats(lons, lats),
+    ):
+        assert hall["country"]["iso2"] == "AZ"
+        assert nearshore["resolution_method"] == offshore["resolution_method"] == "open_sea"
