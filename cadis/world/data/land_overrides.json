@@ -1548,6 +1548,30 @@
       }
     },
     {
+      "id": "photolens-curator:bh_bahrain",
+      "name": "Bahrain",
+      "country": {
+        "iso2": "BH",
+        "name": "Bahrain"
+      },
+      "source": "Curated photo recognition polygon for Bahrain, including surrounding waters",
+      "bbox": [50.350402, 25.735217, 50.778728, 26.390412],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [50.651054, 26.390412],
+            [50.350402, 26.352262],
+            [50.360012, 25.923142],
+            [50.501415, 25.735217],
+            [50.671647, 25.746352],
+            [50.778728, 26.343646],
+            [50.651054, 26.390412]
+          ]
+        ]
+      }
+    },
+    {
       "id": "photolens-curator:cy_cyprus",
       "name": "Cyprus",
       "country": {
